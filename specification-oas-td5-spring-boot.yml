@@ -1,0 +1,213 @@
+openapi: 3.0.0
+info:
+  title: Restaurant API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: Ingredients
+  - name: Dishes
+paths:
+  /ingredients:
+    get:
+      tags:
+        - Ingredients
+      summary: Get all ingredients
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ingredient"
+
+  /ingredients/{id}:
+    get:
+      tags:
+        - Ingredients
+      summary: Get ingredient by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ingredient"
+        "404":
+          description: Not found
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Ingredient.id=999 is not found"
+
+  /ingredients/{id}/stock:
+    get:
+      tags:
+        - Ingredients
+      summary: Get stock value at a given date
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: at
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "2024-01-06T12:00:00Z"
+        - name: unit
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - KG
+              - PCS
+              - L
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockValue"
+        "400":
+          description: Bad request
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Either mandatory query parameter `at` or `unit` is not provided."
+        "404":
+          description: Not found
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Ingredient.id=999 is not found"
+
+  /dishes:
+    get:
+      tags:
+        - Dishes
+      summary: Get all dishes with ingredients
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Dish"
+
+  /dishes/{id}/ingredients:
+    put:
+      tags:
+        - Dishes
+      summary: Update dish ingredients
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/Ingredient"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dish"
+        "400":
+          description: Bad request
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Request body is required"
+        "404":
+          description: Not found
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Dish.id=999 is not found"
+
+components:
+  schemas:
+    Ingredient:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Laitue"
+        price:
+          type: number
+          example: 1.5
+        category:
+          type: string
+          enum:
+            - VEGETABLE
+            - ANIMAL
+            - MARINE
+            - DAIRY
+            - OTHER
+
+    Dish:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Salade fraîche"
+        dishType:
+          type: string
+          enum:
+            - START
+            - MAIN
+            - DESSERT
+        price:
+          type: number
+          example: 10.0
+        ingredients:
+          type: array
+          items:
+            $ref: "#/components/schemas/Ingredient"
+
+    StockValue:
+      type: object
+      properties:
+        quantity:
+          type: number
+          example: 15.0
+        unit:
+          type: string
+          enum:
+            - KG
+            - PCS
+            - L
